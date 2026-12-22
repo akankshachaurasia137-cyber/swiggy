@@ -216,6 +216,14 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
 .mchip button{border:0;background:rgba(0,0,0,.1);border-radius:50%;width:20px;height:20px;line-height:1;padding:0;margin-right:-6px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.plate{background:center/cover no-repeat;border-radius:50%;box-shadow:0 4px 8px rgba(0,0,0,.18)}
+.plate.h{background:#FFF3C4;border-radius:16px}
+.thumb{width:76px;height:76px;flex:none;background:center/cover no-repeat;border-radius:16px}
+.item .info{flex:1;min-width:0}
+.item .add{padding:8px 16px}
+.mbn{position:relative;overflow:hidden}
+.mbn h3,.mbn p{padding-right:84px}
+.messart{position:absolute;right:12px;top:16px;width:76px;height:76px;border-radius:50%;background:center/cover no-repeat}
 </style>
 
 <div class="wrap">
@@ -253,6 +261,49 @@ var REST=[
 ];
 var SLOTS=[{t:'9:30 pm',k:'s1',base:17,note:'Closes 9:00'},{t:'11:30 pm',k:'s2',base:9,note:'Closes 11:00'},{t:'1:00 am',k:'s3',base:4,note:'Closes 12:30'}];
 var FR=[{n:'Rhea',pick:1},{n:'Kabir',pick:0},{n:'Meera',pick:2}];
+/* Real photos from Wikimedia Commons. Swap a filename, or use your own path such as 'images/biryani.jpg' */
+var PHOTOS={cb:'"Hyderabadi Dum Biryani".jpg',pb:'Paneer Biriyani 02.jpg',vb:'Panner Vegetable Hyderabad Biryani.jpg',
+ md:'Dosa Classic.jpg',is:'Idli Sambar-Noida-UP-SP004.jpg',fc:'South Indian filter coffee.JPG',
+ er:'Chicken Egg Roll.JPG',pr:'Paneer kathi roll homemade.jpg',cr:'Chicken Kathi Roll (5646735923).jpg',
+ vm:'Steamed Momos - KOLKATA.jpg',cm:'Plateful of Momo in Nepal.jpg',ff:'French Fries.JPG'};
+var WIKI='https://commons.wikimedia.org/wiki/';
+/* Food pictures: 3 layers per item, so something always shows.
+   1) your own photo at images/<id>.jpg (e.g. images/cb.jpg)  2) Wikimedia photo (needs internet)  3) built-in illustration */
+
+/* Add your own food photos: pick several files; names like cb.jpg or "biryani.jpg" are matched automatically */
+var UP={};try{UP=JSON.parse(localStorage.getItem('loopPhotos')||'{}')}catch(e){}
+var KEYS={cb:['cb','chickenbiryani','biryani'],pb:['pb','paneerbiryani'],vb:['vb','vegbiryani'],md:['md','dosa','masaladosa'],is:['is','idli'],fc:['fc','coffee','filtercoffee'],er:['er','eggroll'],pr:['pr','paneerroll','roll'],cr:['cr','chickenroll'],vm:['vm','momos','vegmomos','momo'],cm:['cm','chickenmomos'],ff:['ff','fries','frenchfries']};
+function matchId(n){n=n.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z]/g,'');var best=null;Object.keys(KEYS).forEach(function(id){KEYS[id].forEach(function(k){if(n===k)best=id;else if(!best&&n.indexOf(k)>-1&&k.length>2)best=id})});return best}
+function shrink(file,cb){var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var w=Math.min(640,i.width),c=document.createElement('canvas');c.width=w;c.height=Math.round(i.height*w/i.width);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};i.src=r.result};r.readAsDataURL(file)}
+function addPhotos(files){var n=0,left=files.length;Array.prototype.forEach.call(files,function(f){var id=matchId(f.name);if(!id){left--;return}shrink(f,function(d){UP[id]=d;n++;if(--left<=0||n===files.length){try{localStorage.setItem('loopPhotos',JSON.stringify(UP))}catch(e){}render();toast(n+' photo'+(n>1?'s':'')+' added')}})});if(left<=0)toast('No match. Name files like biryani.jpg or cb.jpg')}
+(function(){var b=document.createElement('label');b.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99;background:#1B1E24;color:#fff;font:700 13px sans-serif;padding:12px 14px;border-radius:24px;cursor:pointer;min-height:44px;box-sizing:border-box;display:flex;align-items:center';b.innerHTML='Add food photos<input type="file" accept="image/*" multiple style="display:none">';b.querySelector('input').onchange=function(e){addPhotos(e.target.files);e.target.value=''};document.body.appendChild(b)})();
+var KIND={cb:'bir',pb:'bir',vb:'bir',md:'dosa',is:'idli',fc:'cof',er:'roll',pr:'roll',cr:'roll',vm:'mom',cm:'mom',ff:'fry'};
+var BGC={cb:'#F6D9B0',pb:'#F8E6B8',vb:'#F3DDB5',md:'#EBD8AE',is:'#E4E8D0',fc:'#EAD2B8',er:'#EBD9C0',pr:'#F0DFC0',cr:'#EAD2BB',vm:'#E6DCCB',cm:'#EADBC9',ff:'#F5D9A8'};
+var TOP={cb:'#8B4A1F',pb:'#FFF1C4',vb:'#E26A1B',er:'#F7D54A',pr:'#FFF1C4',cr:'#A0482A',vm:'#F3E6CF',cm:'#EFE0C8'};
+var ILL={};
+function ill(id){
+ if(ILL[id])return ILL[id];
+ var k=KIND[id],t=TOP[id]||'#fff',s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="'+BGC[id]+'"/><ellipse cx="150" cy="60" rx="150" ry="90" fill="#fff" opacity=".35"/>';
+ var plate='<ellipse cx="156" cy="116" rx="88" ry="60" fill="#000" opacity=".12"/><circle cx="150" cy="104" r="74" fill="#fff"/><circle cx="150" cy="104" r="60" fill="#F3EEE6"/>';
+ if(k=='bir'){s+=plate+'<path d="M88 112 Q150 26 212 112 Z" fill="#E7A93D"/><path d="M88 112 Q150 90 212 112 Q150 128 88 112Z" fill="#C98A25"/>';
+  [[120,92],[150,70],[176,88],[138,104],[190,104],[108,106]].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="#C2410C"/>'});
+  if(id=='cb')s+='<ellipse cx="130" cy="88" rx="20" ry="13" fill="'+t+'"/><ellipse cx="172" cy="96" rx="18" ry="12" fill="'+t+'"/>';
+  else if(id=='pb')[[122,86],[150,74],[176,92],[140,100]].forEach(function(p){s+='<rect x="'+p[0]+'" y="'+p[1]+'" width="20" height="18" rx="3" fill="'+t+'" stroke="#E6CF8E"/>'});
+  else [[124,88,'#E26A1B'],[152,76,'#3F8F4E'],[178,94,'#E26A1B'],[140,102,'#3F8F4E']].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="9" fill="'+p[2]+'"/>'});
+  s+='<ellipse cx="150" cy="56" rx="12" ry="6" fill="#3F8F4E"/><ellipse cx="136" cy="62" rx="9" ry="5" fill="#2F7D3E"/>'}
+ else if(k=='dosa'){s+=plate+'<g transform="rotate(-12 150 100)"><path d="M54 100 Q150 62 246 98 Q150 122 54 100Z" fill="#E3A044"/><path d="M54 100 Q150 124 246 98 Q150 144 54 100Z" fill="#B97522"/></g><circle cx="86" cy="152" r="20" fill="#fff" stroke="#DDD"/><circle cx="86" cy="152" r="15" fill="#B8410F"/><circle cx="214" cy="152" r="20" fill="#fff" stroke="#DDD"/><circle cx="214" cy="152" r="15" fill="#EFF3E2"/>'}
+ else if(k=='idli'){s+=plate;[[112,114],[150,92],[190,114]].forEach(function(p){s+='<ellipse cx="'+p[0]+'" cy="'+p[1]+'" rx="32" ry="22" fill="#FFFDF5" stroke="#E2DCC8"/><ellipse cx="'+(p[0]-8)+'" cy="'+(p[1]-8)+'" rx="12" ry="5" fill="#fff"/>'});s+='<circle cx="150" cy="150" r="18" fill="#fff" stroke="#DDD"/><circle cx="150" cy="150" r="13" fill="#B8410F"/>'}
+ else if(k=='cof'){s+='<ellipse cx="150" cy="158" rx="96" ry="18" fill="#fff"/><ellipse cx="150" cy="158" rx="96" ry="18" fill="#000" opacity=".06"/><rect x="82" y="58" width="52" height="92" rx="8" fill="#C9CED6"/><rect x="90" y="62" width="8" height="84" fill="#fff" opacity=".6"/><rect x="82" y="58" width="52" height="10" rx="5" fill="#9AA1AD"/><path d="M148 112 h72 l-9 40 h-54z" fill="#D5D9E0"/><ellipse cx="184" cy="112" rx="36" ry="9" fill="#6B3E1E"/><ellipse cx="184" cy="110" rx="26" ry="5" fill="#8A5A33"/><path d="M170 96 q-8-14 0-26 M190 98 q-8-14 0-28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>'}
+ else if(k=='roll'){s+='<ellipse cx="150" cy="168" rx="90" ry="14" fill="#000" opacity=".12"/><g transform="rotate(-16 150 100)"><rect x="108" y="40" width="84" height="112" rx="38" fill="#E2B56A"/><ellipse cx="150" cy="50" rx="36" ry="13" fill="#C99646"/><ellipse cx="150" cy="49" rx="27" ry="8" fill="'+t+'"/><circle cx="136" cy="45" r="6" fill="#3F8F4E"/><circle cx="164" cy="46" r="5" fill="#8A3FA0"/><path d="M104 100 h92 l-6 58 h-80z" fill="#fff" stroke="#E8E1D0"/><path d="M118 106 v48 M150 106 v48 M182 106 v48" stroke="#E4572E" stroke-width="5" opacity=".75"/></g>'}
+ else if(k=='mom'){s+='<ellipse cx="150" cy="140" rx="104" ry="30" fill="#C98F43"/><ellipse cx="150" cy="134" rx="94" ry="24" fill="#E2B56A"/>';[[84,112],[128,98],[172,108],[212,122],[150,128]].forEach(function(p){s+='<path d="M'+p[0]+' '+p[1]+' q24-40 48 0 q-24 12-48 0z" fill="'+t+'" stroke="#D8C7A6"/><path d="M'+(p[0]+10)+' '+(p[1]-8)+' v8 M'+(p[0]+24)+' '+(p[1]-14)+' v12 M'+(p[0]+38)+' '+(p[1]-8)+' v8" stroke="#D8C7A6" stroke-width="2"/>'});s+='<circle cx="258" cy="168" r="18" fill="#fff" stroke="#DDD"/><circle cx="258" cy="168" r="13" fill="#C2260F"/>'}
+ else{s+='<ellipse cx="150" cy="176" rx="76" ry="10" fill="#000" opacity=".12"/>';[[108,40,-10],[124,30,4],[140,26,-4],[156,30,8],[172,36,-2],[188,42,10],[132,44,-14],[164,48,12]].forEach(function(p){s+='<rect x="'+p[0]+'" y="'+p[1]+'" width="13" height="92" rx="3" fill="#F6C23E" stroke="#DDA528" transform="rotate('+p[2]+' '+(p[0]+6)+' 130)"/>'});s+='<path d="M102 116 L198 116 L188 176 L112 176Z" fill="#D62B1F"/><rect x="132" y="132" width="36" height="20" rx="4" fill="#fff" opacity=".9"/>'}
+ s+='</svg>';
+ return ILL[id]="data:image/svg+xml,"+encodeURIComponent(s).replace(/'/g,'%27');
+}
+function layers(id){var f=PHOTOS[id];var u=UP[id]?["url('"+UP[id]+"')"]:[];return u.concat(["url('images/"+id+".jpg')","url('"+(f.indexOf('/')>-1?f:WIKI+'Special:FilePath/'+encodeURIComponent(f)+'?width=600')+"')","url('"+ill(id)+"')"])}
+function art(id){return layers(id).join(',')}
+function bg(id,c){return layers(id).map(function(u){return u+' center/cover no-repeat'}).join(',')+',linear-gradient(135deg,'+c+')'}
+function credits(){return '<details><summary>Photo credits</summary>Built-in illustrations by the team. Where online, photos from Wikimedia Commons, under each file’s licence: '+Object.keys(PHOTOS).map(function(k){return '<a target="_blank" rel="noopener" href="'+WIKI+'File:'+encodeURIComponent(PHOTOS[k])+'">'+item(k).n+'</a>'}).join(', ')+'</details>'}
 var PLATFORM=6, STD_FEE=39;
 var S={screen:'food',role:'student',slot:'s2',rid:null,cart:{rid:null,items:{}},wallet:1180,streak:5,placed:null,step:0,
  group:null,paid:{},toast:'',capDone:{},request:0,owed:0,capNight:250,capMonth:1800,spent:620,topAmt:500,
@@ -303,19 +354,19 @@ function vFood(){
  '<div class="pbash">LATE NIGHT <b>LOOP</b></div>'+
  '<div class="tiles"><button class="tile" id="goLoop">Batch windows<small>Delivery from ₹0</small></button><button class="tile" id="tryGroup">Split the bill<small>Pay only your share</small></button><button class="tile" data-scroll="mess">Mess Mate<small>Skip-night picks</small></button><button class="tile" id="goWal">Pay on the 1st<small>Parent-set caps</small></button></div>'+
  '<div class="pfree">FREE DELIVERY WHEN <b>20 ORDER</b> IN A WINDOW</div></div>'+
- '<div class="mbn" id="mess"><h3>Mess has paneer and dal tonight</h3><p>You skip 72% of Thursday dinners. ₹2,400 left for 11 days, about ₹218 a day.</p><span class="pillbtn" id="goLoop2" role="button" tabindex="0">ORDER NOW</span></div>'+
+ '<div class="mbn" id="mess"><span class="messart" style="background-image:'+art('pb')+'"></span><h3>Mess has paneer and dal tonight</h3><p>You skip 72% of Thursday dinners. ₹2,400 left for 11 days, about ₹218 a day.</p><span class="pillbtn" id="goLoop2" role="button" tabindex="0">ORDER NOW</span></div>'+
  '<h2 class="h2">Top rated near you</h2><div class="hs">';
  REST.forEach(function(r){var c=r.c.split(','),m=META[r.id];
-  h+='<button class="mcard" data-rest="'+r.id+'"><div class="mimg" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"><span class="heart">♡</span><b>'+m.off.split(' ').slice(0,2).join(' ').toUpperCase()+'</b><small>'+m.off.split(' ').slice(2).join(' ').toUpperCase()+'</small></div>'+
+  h+='<button class="mcard" data-rest="'+r.id+'"><div class="mimg" style="background:'+bg(r.m[0].id,r.c)+'"><span class="heart">♡</span><b>'+m.off.split(' ').slice(0,2).join(' ').toUpperCase()+'</b><small>'+m.off.split(' ').slice(2).join(' ').toUpperCase()+'</small></div>'+
   '<div class="mname">'+r.n+'</div><div class="mrate"><span class="star">★</span>'+r.r+' • '+m.t+' mins</div><div class="mcui">'+r.t+'</div></button>'});
  h+='</div><h2 class="h2">What\'s on your mind?</h2><div class="cats">'+
  '<button class="cat" data-go="loop"><span class="plate h">Loop<br>windows</span>Loop</button>'+
- [['Biryani','#E0A33A'],['Rolls','#C8553D'],['Momos','#E9E2D0'],['Dosa','#D9A441'],['Coffee','#6B4226']].map(function(x){return '<button class="cat"><span class="plate" style="--a:'+x[1]+'"></span>'+x[0]+'</button>'}).join('')+'</div>'+
+ [['Biryani','cb'],['Rolls','pr'],['Momos','vm'],['Dosa','md'],['Coffee','fc'],['Idli','is'],['Fries','ff']].map(function(x){return '<button class="cat"><span class="plate" style="background-image:'+art(x[1])+'"></span>'+x[0]+'</button>'}).join('')+'</div>'+
  '<div class="wave"><div><b>Your streak: '+S.streak+' of 8</b><span>'+(8-S.streak)+' more Loop orders for a free one</span></div><div class="coin">₹</div></div>'+
  '<div class="fchips"><span class="fchip">Filter ⚙</span><span class="fchip">Sort by ▾</span><span class="fchip">Group friendly</span><span class="fchip">Rating 4.0+</span></div>'+
  '<h2 class="h2" style="margin-top:4px">Kitchens delivering to your hostel</h2>';
  REST.forEach(function(r){var c=r.c.split(','),m=META[r.id];
-  h+='<button class="bcard" data-rest="'+r.id+'"><div class="bimg" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><span class="heart">♡</span>'+
+  h+='<button class="bcard" data-rest="'+r.id+'"><div class="bimg" style="background:'+bg(r.m[0].id,r.c)+'"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><span class="heart">♡</span>'+
   '<div class="boff"><i class="pc">%</i>'+m.off+'</div><div class="btab"><b>'+slotO().t.toUpperCase()+'</b><u>'+(f?inr(f)+' DELIVERY':'FREE DELIVERY')+'</u></div></div>'+
   '<div class="binfo"><h3>'+r.n+'</h3><p><span class="star">★</span>'+r.r+' ('+m.cnt+') • '+m.d+'</p><p>'+r.t+' • '+inr(m.two)+' for two</p></div></button>'});
  return h+cartBar();
@@ -329,7 +380,7 @@ function vRest(){
  '<div class="note">Minimum order '+inr(r.mov)+'. Short of it? Start a floor group cart and pool with friends.</div></div>'+
  '<h2 class="sect">Recommended</h2>';
  r.m.forEach(function(m){var q=S.cart.rid===r.id?(S.cart.items[m.id]||0):0;
-  h+='<div class="item"><div><span class="vdot '+(m.v?'':'nv')+'"></span><h3>'+m.n+'</h3><div style="font-weight:600;font-size:14px">'+inr(m.p)+'</div><p>'+m.d+'</p></div>'+
+  h+='<div class="item"><span class="thumb" style="background-image:'+art(m.id)+'" role="img" aria-label="'+m.n+'"></span><div class="info"><span class="vdot '+(m.v?'':'nv')+'"></span><h3>'+m.n+'</h3><div style="font-weight:600;font-size:14px">'+inr(m.p)+'</div><p>'+m.d+'</p></div>'+
   (q?'<div class="step"><button data-dec="'+m.id+'" aria-label="Remove one">−</button><span>'+q+'</span><button data-inc="'+m.id+'" aria-label="Add one">+</button></div>':
   '<button class="add" data-inc="'+m.id+'">ADD</button>')+'</div>'});
  return h+cartBar();
@@ -477,7 +528,7 @@ function render(){
   nav=['food','loop','orders','account'].indexOf(sc)>-1}
  var cur=S.screen==='rest'?'food':S.screen;
  var navH=nav?'<nav class="nav" aria-label="Sections">'+NAV.map(function(t){return '<button data-tab="'+t[0]+'" '+(cur===t[0]?'aria-current="page"':'')+'>'+IC[t[2]]+t[1]+(t[0]==='loop'?'<span class="new">NEW</span>':'')+'</button>'}).join('')+'</nav>':'';
- el.innerHTML='<div class="scroll">'+v+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'')+'<div class="disc">Concept prototype for Food for Thought 2.0. Not an official product.</div></div>'+navH;
+ el.innerHTML='<div class="scroll">'+v+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'')+'<div class="disc">Concept prototype for Food for Thought 2.0. Not an official product.'+credits()+'</div></div>'+navH;
  document.getElementById('hint').textContent=HINTS[S.role!=='student'?S.role:S.screen];
  document.getElementById('roleS').setAttribute('aria-pressed',S.role==='student');
  document.getElementById('roleC').setAttribute('aria-pressed',S.role==='captain');
