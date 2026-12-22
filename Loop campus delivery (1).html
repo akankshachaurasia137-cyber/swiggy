@@ -1,0 +1,574 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Loop campus delivery</title>
+<meta name="claude:search" content="Clickable concept prototype of Loop, a campus feature inside a food delivery app: scheduled hostel delivery windows with batched rides, a floor group cart where each friend pays their own share, pooled minimum order value and fair fee split, Mess Mate suggestions, a parent-guardrailed wallet with streaks, and a student Captain run sheet. Styled like a mainstream Indian food delivery app. Concept demo, not an official product.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: phone-width app column modelled on a mainstream food app: location header, search, cards, sticky cart bar, bottom nav. */
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface2:#F1F2F6; --ink:#282C3F; --muted:#686B78;
+  --line:#E4E5EA; --accent:#FC8019; --accent-ink:#FFFFFF; --good:#1BA672; --warn:#D9541E; --star:#1BA672;
+  --font:'Plus Jakarta Sans','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.4;
+  padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.guide{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.guide b{color:var(--ink);font-size:13px;font-weight:700}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.note{font-size:12px;color:var(--muted)}
+.app{background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden;min-height:680px;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;display:flex;flex-direction:column;min-width:0}
+.pad{padding:0 16px}
+.hdr{display:flex;align-items:center;gap:10px;padding:16px 16px 8px}
+.hdr .loc{flex:1;min-width:0}
+.hdr .loc b{display:block;font-size:15px;font-weight:800}
+.hdr .loc span{font-size:12px;color:var(--muted)}
+.back{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.back svg,.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-weight:800;flex:none}
+.search{margin:6px 16px 10px;border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:11px 14px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;background:var(--surface);color:var(--ink)}
+.chip.on{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}
+.banner{margin:4px 16px 12px;border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,#FC8019,#E4520B);display:flex;flex-direction:column;gap:8px}
+.banner h2{margin:0;font-size:20px;font-weight:800;line-height:1.15}
+.banner p{margin:0;font-size:13px;opacity:.95}
+.banner .tag{align-self:flex-start;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:700;background:var(--accent);color:var(--accent-ink);width:100%;font-size:14px}
+.btn.white{background:#fff;color:#C2410C}
+.btn.pay{background:#1BA672;color:#fff}
+.btn.sec{background:var(--surface2);color:var(--ink)}
+.btn.line{background:var(--surface);border:1.5px solid var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{width:auto;padding:8px 14px;font-size:13px}
+.sect{font-size:16px;font-weight:800;padding:6px 16px 8px;margin:0}
+.card{margin:0 16px 12px;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.soft{background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.row>*{min-width:0}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.pill.good{background:color-mix(in srgb,var(--good) 15%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.pill.acc{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--warn)}
+.rcard{margin:0 16px 16px;cursor:pointer;border:0;background:none;text-align:left;padding:0;display:block;width:calc(100% - 32px)}
+.rimg{height:150px;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:18px;letter-spacing:.01em}
+.rimg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,0) 60%)}
+.rimg span{position:relative;z-index:1;text-transform:uppercase}
+.rname{font-size:16px;font-weight:800;margin-top:8px;display:flex;align-items:center;gap:8px}
+.rate{display:inline-flex;align-items:center;gap:3px;background:var(--star);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+.rmeta{font-size:12px;color:var(--muted)}
+.vdot{width:14px;height:14px;border:1.5px solid var(--good);border-radius:3px;display:inline-grid;place-items:center;flex:none}
+.vdot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--good)}
+.vdot.nv{border-color:var(--warn)}.vdot.nv::after{background:var(--warn)}
+.item{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.item h3{margin:4px 0 2px;font-size:15px;font-weight:700}
+.item p{margin:0;font-size:12px;color:var(--muted)}
+.add{border:1px solid var(--line);background:var(--surface);color:var(--good);font-weight:800;border-radius:10px;padding:8px 26px;box-shadow:0 2px 6px rgba(0,0,0,.08);font-size:14px}
+.step{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.08);color:var(--good);font-weight:800}
+.step button{border:0;background:none;color:inherit;font-size:16px;font-weight:800;width:20px}
+.step span{min-width:12px;text-align:center;font-variant-numeric:tabular-nums}
+.cartbar{margin:auto 12px 12px;position:sticky;bottom:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;width:calc(100% - 24px);box-shadow:0 6px 18px rgba(252,128,25,.4)}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{border:0;background:none;padding:6px 2px;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:3px;align-items:center;position:relative}
+.nav button[aria-current="page"]{color:var(--accent)}
+.nav .new{position:absolute;top:0;right:calc(50% - 26px);background:var(--accent);color:#fff;font-size:8px;padding:1px 5px;border-radius:99px;letter-spacing:.04em}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px 12px}
+.slot{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 6px;text-align:center}
+.slot[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.slot b{font-size:16px;display:block;font-weight:800}
+.slot span{font-size:11px;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar.g i{background:var(--good)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;text-align:center}
+.tiers div{border-radius:10px;padding:6px 4px;background:var(--surface2);color:var(--muted)}
+.tiers div.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.bill .row{font-size:13px}
+.bill .row.t{font-weight:800;font-size:15px;border-top:1px dashed var(--line);padding-top:10px}
+s{color:var(--muted)}
+.mem{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-weight:800;flex:none}
+.lines{font-size:12px;color:var(--muted)}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);border-radius:12px;padding:4px}
+.tog button{border:0;background:none;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700;color:var(--muted)}
+.tog button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.stages{display:flex;flex-direction:column}
+.stage{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.stage:last-child{padding-bottom:0}
+.stage::before{content:"";position:absolute;left:8px;top:20px;bottom:0;width:2px;background:var(--line)}
+.stage:last-child::before{display:none}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--surface);flex:none;margin-top:2px}
+.stage.done .dot{background:var(--good);border-color:var(--good)}
+.stage.done::before{background:var(--good)}
+.stage.now .dot{border-color:var(--accent);background:var(--accent)}
+.stage h4{margin:0;font-size:14px}.stage p{margin:0;font-size:12px;color:var(--muted)}
+.stage.todo h4{color:var(--muted)}
+.ring{--p:5;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--accent) calc(var(--p)/8*360deg),var(--surface2) 0)}
+.ring div{width:64px;height:64px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:18px}
+.lb{display:flex;align-items:center;gap:10px;font-size:13px}
+.lb .bar{flex:1}.lb .n{width:84px;font-weight:700}.lb .v{width:24px;text-align:right;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{width:18px;height:18px;accent-color:var(--good)}
+.toast{position:sticky;bottom:12px;margin:0 16px 12px;background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600}
+.disc{text-align:center;font-size:11px;color:var(--muted);padding:8px 16px 14px}
+/* ---- home screen modelled on the current food app ---- */
+.phead{background:linear-gradient(180deg,#FF8F2B,#F0620F);color:#fff;border-radius:0 0 28px 28px;padding:16px 0 14px}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:0 16px;gap:10px}
+.ploc{min-width:0}.ploc b{display:block;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ploc span{font-size:12px;opacity:.85}
+.pbtn{border:0;background:rgba(255,255,255,.14);border-radius:999px;padding:4px;display:flex;flex:none}
+.pav{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;color:#E4520B}
+.prow{display:flex;gap:10px;padding:12px 16px 6px}
+.psearch{flex:1;min-width:0;background:#fff;color:#686B78;border-radius:16px;padding:13px 14px;display:flex;gap:10px;align-items:center;font-size:14px}
+.psearch .ic{flex:none}
+.psearch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic{width:9px;height:18px;border-radius:6px;background:#FC8019;display:inline-block;flex:none}
+.pveg{background:#fff;color:#282C3F;border-radius:14px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;flex:none;font-weight:800}
+.tgl{width:32px;height:14px;border-radius:99px;background:#E1E3E8;position:relative;display:block}
+.tgl::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:3px;background:#1BA672}
+.ptabs{display:flex;gap:2px;overflow-x:auto;padding:10px 10px 0;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,.22);margin:0 6px}
+.ptabs button{flex:none;border:0;background:none;color:rgba(255,255,255,.78);font-size:13px;font-weight:600;padding:6px 12px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.ptabs button.on{color:#fff}
+.ptabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:#fff;border-radius:3px}
+.ptabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ptabs em{position:absolute;top:0;right:0;font-style:normal;background:#fff;color:#E4520B;font-size:8px;font-weight:800;padding:1px 5px;border-radius:99px;letter-spacing:.04em}
+.pbash{padding:16px 16px 10px;font-size:32px;font-weight:900;letter-spacing:-.01em;line-height:1}
+.pbash b{color:#FFF1C2}
+.tiles{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
+.tile{flex:none;width:136px;min-height:108px;border-radius:16px;background:#D9480F;color:#fff;border:2px solid rgba(255,255,255,.3);padding:10px;text-align:left;font-weight:800;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.tile small{font-weight:600;font-size:11px;opacity:.92}
+.pfree{text-align:center;font-size:11px;font-weight:800;letter-spacing:.03em;padding:8px 16px 0}
+.pfree b{color:#FFF1C2}
+.mbn{margin:18px 16px 4px;border-radius:20px;background:linear-gradient(135deg,#FC8019,#E4520B);color:#fff;padding:16px;display:flex;flex-direction:column;gap:6px;border:0;text-align:left}
+.mbn h3{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.mbn p{margin:0;font-size:14px;opacity:.9}
+.pillbtn{align-self:flex-start;background:#fff;color:#C2410C;border:0;border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;margin-top:6px;letter-spacing:.02em}
+.h2{font-size:21px;font-weight:800;margin:20px 16px 10px;letter-spacing:-.01em}
+.hs{display:flex;gap:14px;overflow-x:auto;padding:2px 16px 8px;scrollbar-width:none}
+.mcard{flex:none;width:176px;text-align:left;border:0;background:none;padding:0}
+.mimg{height:176px;border-radius:18px;position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px}
+.mimg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,0) 62%)}
+.mimg>*{position:relative;z-index:1}
+.mimg b{font-size:21px;font-weight:800;line-height:1.05}
+.mimg small{font-size:11px;font-weight:700;opacity:.9}
+.mimg .heart{position:absolute;top:10px;right:10px;font-size:20px;line-height:1}
+.mname{font-size:17px;font-weight:700;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrate{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
+.star{width:18px;height:18px;border-radius:50%;background:var(--star);color:#fff;font-size:10px;display:inline-grid;place-items:center;flex:none}
+.mcui{font-size:13px;color:var(--muted)}
+.cats{display:flex;gap:16px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+.cat{flex:none;text-align:center;font-size:15px;font-weight:600;color:var(--muted);border:0;background:none;padding:0;width:80px}
+.plate{width:78px;height:78px;border-radius:50%;margin:0 auto 6px;background:radial-gradient(circle at 50% 45%,var(--a) 0 36%,#7a5a45 37% 54%,#3a2a20 55%);display:block}
+.plate.h{border-radius:16px;background:#FFF3C4;border:1.5px solid #F5D76E;color:#B4531A;font-weight:900;font-size:14px;display:grid;place-items:center;line-height:1.05}
+.wave{margin:10px 0 14px;background:linear-gradient(135deg,#F0620F,#C2410C);color:#fff;padding:20px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wave b{font-size:22px;font-weight:800;display:block}
+.wave span{font-size:13px;opacity:.9}
+.coin{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF1B8,#F5B21B 70%);display:grid;place-items:center;font-size:28px;font-weight:800;color:#8A5A00;flex:none;box-shadow:0 0 0 5px rgba(255,214,102,.25)}
+.fchips{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 12px;scrollbar-width:none}
+.fchip{flex:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:15px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;gap:8px;align-items:center}
+.bcard{margin:0 16px 18px;display:block;width:calc(100% - 32px);text-align:left;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);padding:0;box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer}
+.bimg{height:210px;position:relative}
+.bimg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),rgba(0,0,0,0) 55%)}
+.bimg>*{position:absolute;z-index:1}
+.dots{top:14px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)}
+.dots i:first-child{background:#fff}
+.bimg .heart{top:10px;right:14px;color:#fff;font-size:24px;line-height:1}
+.boff{left:14px;bottom:12px;color:#fff;font-weight:800;font-size:16px;display:flex;gap:8px;align-items:center}
+.pc{background:#FC8019;color:#fff;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-style:normal}
+.btab{right:0;bottom:0;background:var(--surface);border-radius:20px 0 0 0;padding:10px 16px 10px;text-align:left}
+.btab b{display:block;font-size:15px;font-weight:800;border-bottom:2px solid #FC8019;padding-bottom:2px}
+.btab u{text-decoration:none;color:#FC8019;font-size:11px;font-weight:800;letter-spacing:.02em}
+.binfo{padding:12px 16px 14px}
+.binfo h3{margin:0 0 4px;font-size:22px;font-weight:800;line-height:1.15}
+.binfo p{margin:0;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+/* ---- phone: app runs edge to edge, nav stays at the bottom, bigger touch targets ---- */
+html{-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.nav{position:sticky;bottom:0;z-index:5}
+@media (max-width:480px){
+  body{padding-block:0 0}
+  .wrap{max-width:none;gap:0}
+  .guide{padding:8px 0;font-size:11px}
+  #hint{display:none}
+  .app{margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));border-radius:0;border-left:0;border-right:0;min-height:calc(100dvh - 48px)}
+  .seg button{padding:8px 14px}
+  .back{width:40px;height:40px}
+  .step button{width:30px;height:30px;font-size:18px}
+  .btn{padding:15px 14px}
+  .slot{padding:12px 6px}
+  .nav button{padding:8px 2px}
+  .cartbar{padding:16px}
+  .disc{padding-bottom:20px}
+}
+.mchips{display:flex;flex-wrap:wrap;gap:8px}
+.mchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.mchip button{border:0;background:rgba(0,0,0,.1);border-radius:50%;width:20px;height:20px;line-height:1;padding:0;margin-right:-6px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+  <div class="guide">
+    <b>Loop · concept prototype</b>
+    <div class="seg" role="group" aria-label="View as">
+      <button id="roleS" aria-pressed="true">Student</button>
+      <button id="roleP" aria-pressed="false">Parent</button>
+      <button id="roleC" aria-pressed="false">Captain</button>
+    </div>
+  </div>
+  <div class="note" id="hint"></div>
+  <div class="app" id="app"></div>
+</div>
+
+<script>
+var IC={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ pin:'<svg class="ic" viewBox="0 0 24 24" style="color:var(--accent)"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+ search:'<svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+ food:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 3v8a2 2 0 002 2v8M10 3v8M8 3v8M17 3c-2 2-3 5-3 8h3v10"/></svg>',
+ loop:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ orders:'<svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+ acct:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>'
+};
+var REST=[
+ {id:'gate2',n:'Gate 2 Biryani House',r:'4.3',t:'Biryani, Mughlai',off:'FREE DELIVERY IN LOOP',mov:299,c:'#B4531A,#5E2A0B',
+  m:[{id:'cb',n:'Chicken Dum Biryani',p:189,v:0,d:'Half portion, raita on side'},{id:'pb',n:'Paneer Biryani',p:169,v:1,d:'Slow cooked with saffron rice'},{id:'vb',n:'Veg Biryani',p:149,v:1,d:'Seasonal vegetables'},{id:'rt',n:'Boondi Raita',p:40,v:1,d:'Easy to share'}]},
+ {id:'dosa',n:'Dosa Point',r:'4.4',t:'South Indian',off:'ITEMS FROM ₹69',mov:149,c:'#2F7D5B,#123D2B',
+  m:[{id:'md',n:'Masala Dosa',p:99,v:1,d:'Crisp, with sambar and chutney'},{id:'is',n:'Idli Sambar (3)',p:69,v:1,d:'Steamed fresh'},{id:'fc',n:'Filter Coffee',p:39,v:1,d:'Strong, with milk'}]},
+ {id:'roll',n:'Roll Junction',r:'4.1',t:'Rolls, Snacks',off:'₹40 OFF ABOVE ₹199',mov:149,c:'#8A3FA0,#3E1A4A',
+  m:[{id:'er',n:'Egg Roll',p:89,v:0,d:'Double egg, onion, mint'},{id:'pr',n:'Paneer Roll',p:109,v:1,d:'Tandoori paneer'},{id:'cr',n:'Chicken Roll',p:119,v:0,d:'Smoky tikka filling'}]},
+ {id:'mom',n:'Midnight Momos',r:'4.2',t:'Chinese, Momos',off:'FREE DELIVERY IN LOOP',mov:149,c:'#2B6CB0,#12304F',
+  m:[{id:'vm',n:'Veg Momos (8)',p:79,v:1,d:'With spicy red chutney'},{id:'cm',n:'Chicken Momos (8)',p:99,v:0,d:'Steamed, juicy filling'},{id:'ff',n:'Peri Peri Fries',p:89,v:1,d:'Hot and crisp'}]}
+];
+var SLOTS=[{t:'9:30 pm',k:'s1',base:17,note:'Closes 9:00'},{t:'11:30 pm',k:'s2',base:9,note:'Closes 11:00'},{t:'1:00 am',k:'s3',base:4,note:'Closes 12:30'}];
+var FR=[{n:'Rhea',pick:1},{n:'Kabir',pick:0},{n:'Meera',pick:2}];
+var PLATFORM=6, STD_FEE=39;
+var S={screen:'food',role:'student',slot:'s2',rid:null,cart:{rid:null,items:{}},wallet:1180,streak:5,placed:null,step:0,
+ group:null,paid:{},toast:'',capDone:{},request:0,owed:0,capNight:250,capMonth:1800,spent:620,topAmt:500,
+ log:[{t:'Papa topped up',a:1500,d:'1 Dec'},{t:'Gate 2 Biryani House',a:-210,d:'Tue'},{t:'Midnight Momos',a:-100,d:'Sun'}]};
+
+function R(id){return REST.filter(function(r){return r.id===id})[0]}
+function slotO(k){return SLOTS.filter(function(s){return s.k===(k||S.slot)})[0]}
+function inr(n){return '₹'+n.toLocaleString('en-IN')}
+function item(id){var f=null;REST.forEach(function(r){r.m.forEach(function(m){if(m.id===id)f=m})});return f}
+function cartCount(){var c=0;for(var k in S.cart.items)c+=S.cart.items[k];return c}
+function cartSub(){var t=0;for(var k in S.cart.items)t+=S.cart.items[k]*item(k).p;return t}
+function tierFee(n){return n>=20?0:n>=10?15:35}
+function ordersIn(k,extra){var n=slotO(k).base;if(S.placed&&S.placed.slot===k)n++;return n+(extra||0)}
+function alloc(total,w){var s=w.reduce(function(a,b){return a+b},0);if(!s)return w.map(function(){return 0});
+ var raw=w.map(function(x){return total*x/s}),fl=raw.map(Math.floor),rem=total-fl.reduce(function(a,b){return a+b},0);
+ var idx=raw.map(function(x,i){return i}).sort(function(a,b){return (raw[b]-fl[b])-(raw[a]-fl[a])});
+ for(var i=0;i<rem;i++)fl[idx[i]]++;return fl}
+function toast(m){S.toast=m;render();setTimeout(function(){if(S.toast===m){S.toast='';render()}},2800)}
+function go(s){S.screen=s;render();var a=document.getElementById('app');a.scrollIntoView&&a.scrollIntoView({block:'nearest'})}
+
+/* ---- group maths ---- */
+function names(g){return g.members.map(function(m){return m.n})}
+function subs(g){var o={};names(g).forEach(function(n){o[n]=0});
+ g.lines.forEach(function(l){var parts=alloc(l.p*l.q,l.owners.map(function(){return 1}));l.owners.forEach(function(w,i){o[w]+=parts[i]})});return o}
+function groupTotals(g){
+ var nm=names(g),sb=subs(g),items=nm.reduce(function(a,n){return a+sb[n]},0);
+ var del=tierFee(ordersIn(g.slot,1)),fee=del+PLATFORM;
+ var w=nm.map(function(n){return g.mode==='value'?sb[n]:1});
+ var fs=alloc(fee,w),out={};nm.forEach(function(n,i){out[n]={sub:sb[n],fee:fs[i],tot:sb[n]+fs[i]}});
+ return {per:out,items:items,del:del,fee:fee,mov:R(g.rid).mov,nm:nm};
+}
+
+/* ---- screens ---- */
+function hdrFood(){return '<div class="hdr">'+IC.pin+'<div class="loc"><b>Hostel Block C</b><span>Floor 3 · Campus delivery</span></div><div class="avatar">A</div></div>'}
+var META={gate2:{t:'25-30',cnt:118,d:'Gate 2, 0.6 km',two:300,off:'₹40 off above ₹299',pc:'₹40'},dosa:{t:'20-25',cnt:204,d:'Main gate, 0.9 km',two:150,off:'Items from ₹69',pc:'₹'},roll:{t:'25-30',cnt:87,d:'Gate 2, 0.7 km',two:200,off:'₹40 off above ₹199',pc:'₹40'},mom:{t:'20-25',cnt:156,d:'Hostel road, 0.5 km',two:180,off:'Free fries above ₹249',pc:'₹'}};
+var TI={
+ all:'<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+ loop:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ off:'<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>',
+ home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
+ st:'<svg viewBox="0 0 24 24"><path d="M6 20L16 6M10 20l8-12"/></svg>'
+};
+function vFood(){
+ var f=tierFee(ordersIn(S.slot,1));
+ var h='<div class="phead"><div class="ptop"><div class="ploc"><b>Hostel Block C ›</b><span>Floor 3, Campus Gate Road</span></div><button class="pbtn" id="goAcc" aria-label="Account"><span class="pav">A</span></button></div>'+
+ '<div class="prow"><div class="psearch">'+IC.search+'<span>Try \'Something spicy\'</span><i class="mic"></i></div><div class="pveg"><span>VEG</span><span class="tgl"></span></div></div>'+
+ '<div class="ptabs"><button class="on">'+TI.all+'All</button><button data-go="loop">'+TI.loop+'Loop<em>NEW</em></button><button>'+TI.off+'Offers</button><button>'+TI.home+'Hostel Eats</button><button>'+TI.st+'Street hits</button></div>'+
+ '<div class="pbash">LATE NIGHT <b>LOOP</b></div>'+
+ '<div class="tiles"><button class="tile" id="goLoop">Batch windows<small>Delivery from ₹0</small></button><button class="tile" id="tryGroup">Split the bill<small>Pay only your share</small></button><button class="tile" data-scroll="mess">Mess Mate<small>Skip-night picks</small></button><button class="tile" id="goWal">Pay on the 1st<small>Parent-set caps</small></button></div>'+
+ '<div class="pfree">FREE DELIVERY WHEN <b>20 ORDER</b> IN A WINDOW</div></div>'+
+ '<div class="mbn" id="mess"><h3>Mess has paneer and dal tonight</h3><p>You skip 72% of Thursday dinners. ₹2,400 left for 11 days, about ₹218 a day.</p><span class="pillbtn" id="goLoop2" role="button" tabindex="0">ORDER NOW</span></div>'+
+ '<h2 class="h2">Top rated near you</h2><div class="hs">';
+ REST.forEach(function(r){var c=r.c.split(','),m=META[r.id];
+  h+='<button class="mcard" data-rest="'+r.id+'"><div class="mimg" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"><span class="heart">♡</span><b>'+m.off.split(' ').slice(0,2).join(' ').toUpperCase()+'</b><small>'+m.off.split(' ').slice(2).join(' ').toUpperCase()+'</small></div>'+
+  '<div class="mname">'+r.n+'</div><div class="mrate"><span class="star">★</span>'+r.r+' • '+m.t+' mins</div><div class="mcui">'+r.t+'</div></button>'});
+ h+='</div><h2 class="h2">What\'s on your mind?</h2><div class="cats">'+
+ '<button class="cat" data-go="loop"><span class="plate h">Loop<br>windows</span>Loop</button>'+
+ [['Biryani','#E0A33A'],['Rolls','#C8553D'],['Momos','#E9E2D0'],['Dosa','#D9A441'],['Coffee','#6B4226']].map(function(x){return '<button class="cat"><span class="plate" style="--a:'+x[1]+'"></span>'+x[0]+'</button>'}).join('')+'</div>'+
+ '<div class="wave"><div><b>Your streak: '+S.streak+' of 8</b><span>'+(8-S.streak)+' more Loop orders for a free one</span></div><div class="coin">₹</div></div>'+
+ '<div class="fchips"><span class="fchip">Filter ⚙</span><span class="fchip">Sort by ▾</span><span class="fchip">Group friendly</span><span class="fchip">Rating 4.0+</span></div>'+
+ '<h2 class="h2" style="margin-top:4px">Kitchens delivering to your hostel</h2>';
+ REST.forEach(function(r){var c=r.c.split(','),m=META[r.id];
+  h+='<button class="bcard" data-rest="'+r.id+'"><div class="bimg" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"><div class="dots"><i></i><i></i><i></i><i></i><i></i></div><span class="heart">♡</span>'+
+  '<div class="boff"><i class="pc">%</i>'+m.off+'</div><div class="btab"><b>'+slotO().t.toUpperCase()+'</b><u>'+(f?inr(f)+' DELIVERY':'FREE DELIVERY')+'</u></div></div>'+
+  '<div class="binfo"><h3>'+r.n+'</h3><p><span class="star">★</span>'+r.r+' ('+m.cnt+') • '+m.d+'</p><p>'+r.t+' • '+inr(m.two)+' for two</p></div></button>'});
+ return h+cartBar();
+}
+function cartBar(){if(!cartCount())return '';var r=R(S.cart.rid);
+ return '<div style="position:sticky;bottom:0;margin-top:auto;background:var(--surface);padding-top:8px">'+(S.screen==='rest'?'<div class="pad"><button class="btn line" id="splitBar">Split bill with floor</button></div>':'')+'<button class="cartbar" id="viewCart" style="margin:8px 12px 12px"><span>'+cartCount()+' item'+(cartCount()>1?'s':'')+' · '+inr(cartSub())+'</span><span>View cart ›</span></button></div>'}
+
+function vRest(){
+ var r=R(S.rid),h='<div class="hdr"><button class="back" id="back" aria-label="Back">'+IC.back+'</button><div class="loc"><b>'+r.n+'</b><span>'+r.t+'</span></div></div>'+
+ '<div class="card" style="margin-top:6px"><div class="row"><span class="rate">★ '+r.r+'</span><span class="note">Window '+slotO().t+' · Gate 2 shed</span></div>'+
+ '<div class="note">Minimum order '+inr(r.mov)+'. Short of it? Start a floor group cart and pool with friends.</div></div>'+
+ '<h2 class="sect">Recommended</h2>';
+ r.m.forEach(function(m){var q=S.cart.rid===r.id?(S.cart.items[m.id]||0):0;
+  h+='<div class="item"><div><span class="vdot '+(m.v?'':'nv')+'"></span><h3>'+m.n+'</h3><div style="font-weight:600;font-size:14px">'+inr(m.p)+'</div><p>'+m.d+'</p></div>'+
+  (q?'<div class="step"><button data-dec="'+m.id+'" aria-label="Remove one">−</button><span>'+q+'</span><button data-inc="'+m.id+'" aria-label="Add one">+</button></div>':
+  '<button class="add" data-inc="'+m.id+'">ADD</button>')+'</div>'});
+ return h+cartBar();
+}
+
+function vCart(){
+ var r=R(S.cart.rid),sub=cartSub(),del=tierFee(ordersIn(S.slot,1)),tot=sub+del+PLATFORM,short=r.mov-sub;
+ var h='<div class="hdr"><button class="back" id="back" aria-label="Back">'+IC.back+'</button><div class="loc"><b>'+r.n+'</b><span>Delivering to Block C lobby</span></div></div>'+
+ '<div class="slots">'+SLOTS.map(function(s){return '<button class="slot" data-slot="'+s.k+'" aria-pressed="'+(s.k===S.slot)+'"><b>'+s.t+'</b><span>'+s.note+'</span></button>'}).join('')+'</div>';
+ h+='<div class="card">';
+ for(var k in S.cart.items){var m=item(k),q=S.cart.items[k];
+  h+='<div class="row"><div class="row" style="justify-content:flex-start"><span class="vdot '+(m.v?'':'nv')+'"></span><b>'+m.n+'</b></div><div class="row" style="gap:12px"><div class="step"><button data-dec="'+k+'" aria-label="Remove one">−</button><span>'+q+'</span><button data-inc="'+k+'" aria-label="Add one">+</button></div><b>'+inr(m.p*q)+'</b></div></div>'}
+ h+='</div>';
+ if(short>0)h+='<div class="card" style="border-color:var(--warn)"><div class="row"><b style="color:var(--warn)">'+inr(short)+' short of the '+inr(r.mov)+' minimum</b></div><div class="note">Add more, or pool with your floor so nobody pads their order.</div></div>';
+ h+='<div class="card soft"><div style="font-weight:800;font-size:15px">Ordering with your floor?</div><div class="note">Start a group cart. Everyone pays their own share before the window closes, the minimum order is pooled, and fees split by what each person ordered.</div><button class="btn" id="startGroup">Split bill with floor</button></div>';
+ h+='<div class="card bill"><div class="lab">Bill details</div><div class="row"><span>Item total</span><span>'+inr(sub)+'</span></div>'+
+ '<div class="row"><span>Delivery fee · Loop window</span><span><s>'+inr(STD_FEE)+'</s> '+(del?inr(del):'FREE')+'</span></div>'+
+ '<div class="row"><span>Platform fee</span><span>'+inr(PLATFORM)+'</span></div><div class="row t"><span>To pay</span><span>'+inr(tot)+'</span></div></div>'+(S.slot!=='s1'?'<div class="note" style="margin:-4px 16px 12px">Parent night cap: '+inr(S.capNight)+' per order in this window.</div>':'')+
+ '<div class="pad" style="margin-bottom:14px"><button class="btn pay" id="paySolo" '+(short>0?'disabled':'')+'>Pay '+inr(tot)+' · Loop Wallet</button></div>';
+ return h;
+}
+
+var FLOOR=['Rhea','Kabir','Meera','Tanya','Rohan','Vik'],HOST='Aarav (you)';
+function short(n){return n.replace(' (you)','')}
+function vGroup(){
+ var g=S.group,r=R(g.rid),T=groupTotals(g),pct=Math.min(100,Math.round(T.items/T.mov*100)),movOk=T.items>=T.mov,frozen=!!S.paid[HOST];
+ var h='<div class="hdr"><button class="back" id="back" aria-label="Back">'+IC.back+'</button><div class="loc"><b>Floor 3 group cart</b><span>'+r.n+' · '+slotO(g.slot).t+' window</span></div><span class="pill '+(g.locked?'good':'acc')+'">'+(g.locked?'Locked':'Open')+'</span></div>';
+ h+='<div class="card"><div class="row"><div class="lab">Minimum order, pooled</div><b>'+inr(T.items)+' / '+inr(T.mov)+'</b></div><div class="bar '+(movOk?'g':'')+'"><i style="width:'+pct+'%"></i></div>'+
+ '<div class="note">'+(movOk?'Minimum reached together. Nobody had to pad their order.':inr(T.mov-T.items)+' more to go. Add items for your floor.')+'</div></div>';
+ /* who is in */
+ h+='<div class="card"><div class="row"><div class="lab">Who\'s in</div><span class="note">'+g.members.length+' '+(g.members.length>1?'people':'person')+'</span></div><div class="mchips">'+
+  g.members.map(function(m){return '<span class="mchip">'+short(m.n)+(m.n===HOST||frozen?'':'<button data-rmm="'+m.n+'" aria-label="Remove '+short(m.n)+'">×</button>')+'</span>'}).join('')+'</div>';
+ if(!frozen){
+  var rest=FLOOR.filter(function(n){return T.nm.indexOf(n)<0});
+  h+='<div class="note">Ordering for the floor? Add people from Floor 3. Each gets a pay request for only their share.</div>'+
+  (rest.length?'<div class="mchips">'+rest.map(function(n){return '<button class="chip" data-addm="'+n+'">+ '+n+'</button>'}).join('')+'</div>':'')+
+  (g.invited?'':'<button class="btn sec sm" id="invite">Or share a link so friends add their own items</button>');
+ }
+ h+='</div>';
+ /* add items for people */
+ if(!frozen){
+  h+='<div class="card"><div class="lab">Add items for</div><div class="mchips">'+
+   g.members.map(function(m){var on=g.assign.indexOf(m.n)>-1;return '<button class="chip '+(on?'on':'')+'" data-as="'+m.n+'">'+short(m.n)+(m.n===HOST?' (me)':'')+'</button>'}).join('')+
+   (g.members.length>1?'<button class="chip" id="asAll">Everyone</button>':'')+'</div>'+
+   '<div class="note">Several people selected split that item equally.</div>'+
+   r.m.map(function(m){return '<div class="row"><div><span class="vdot '+(m.v?'':'nv')+'"></span> <b>'+m.n+'</b> <span class="note">'+inr(m.p)+'</span></div><button class="add" style="padding:6px 18px" data-gadd="'+m.id+'">ADD</button></div>'}).join('')+'</div>';
+ }
+ if(g.lines.length)h+='<div class="card"><div class="lab">Items in cart</div>'+g.lines.map(function(l,i){
+  var who=(l.owners.length===T.nm.length&&l.owners.length>1)?'everyone':l.owners.map(short).join(', ');
+  return '<div class="row"><div><b>'+l.n+(l.q>1?' × '+l.q:'')+'</b><div class="note">For '+who+'</div></div><div class="row" style="gap:10px;flex:none"><b>'+inr(l.p*l.q)+'</b>'+(frozen?'':'<button class="back" style="width:30px;height:30px" data-rml="'+i+'" aria-label="Remove item">×</button>')+'</div></div>'}).join('')+'</div>';
+ /* who pays what */
+ h+='<div class="card"><div class="row"><div class="lab">Who pays what</div><span class="note">Pay before 11:00 pm</span></div>';
+ g.members.forEach(function(m){var p=T.per[m.n],ok=S.paid[m.n],zero=p.tot===0;
+  var mine=g.lines.filter(function(l){return l.owners.indexOf(m.n)>-1}).map(function(l){return l.n+(l.owners.length>1?' (shared)':'')}).join(', ')||'No items yet';
+  var pill=zero?'<span class="pill">Nothing to pay</span>':ok?'<span class="pill good">Paid</span>':'<span class="pill warn">'+(frozen&&m.n!==HOST?'Request sent':'Not paid')+'</span>';
+  h+='<div class="mem"><div class="av">'+short(m.n)[0]+'</div><div style="flex:1;min-width:0"><div style="font-weight:700">'+m.n+'</div><div class="lines">'+mine+'</div><div class="lines">Items '+inr(p.sub)+' + fees '+inr(p.fee)+'</div></div>'+
+  '<div style="text-align:right"><div style="font-weight:800">'+inr(p.tot)+'</div>'+pill+'</div></div>'});
+ h+='</div>';
+ h+='<div class="card"><div class="lab">How fees are split</div><div class="tog"><button data-mode="value" aria-pressed="'+(g.mode==='value')+'">By item value</button><button data-mode="equal" aria-pressed="'+(g.mode==='equal')+'">Equally</button></div>'+
+ '<div class="row bill"><span class="note">Delivery '+(T.del?inr(T.del):'FREE')+' + platform '+inr(PLATFORM)+'</span><b>'+inr(T.fee)+'</b></div>'+
+ '<div class="note">'+(g.mode==='value'?'Someone with a ₹40 item pays less of the fee than someone with a ₹189 biryani. People with no items pay no fee.':'Everyone pays the same fee, even on a small order.')+'</div></div>';
+ var me=T.per[HOST],canPay=!frozen&&movOk&&g.members.length>=2;
+ h+='<div class="card soft"><div style="font-weight:700">No more "bhai, send me ₹140"</div><div class="note">You place the order once. Everyone you add gets a pay request for their own share. At 11:00 pm the cart locks and unpaid items drop out, so you never front the money.</div>'+
+ '<button class="btn pay" id="payShare" '+(canPay?'':'disabled')+'>'+(frozen?(g.locked?'Locked in. See Orders':'Waiting for friends to pay'):(me.tot>0?'Pay my share · '+inr(me.tot)+' and send requests':'Send pay requests'))+'</button>'+
+ (!frozen&&!canPay?'<div class="note">'+(g.members.length<2?'Add at least one person.':'Reach the minimum order to continue.')+'</div>':'')+'</div>';
+ return h;
+}
+
+var STAGES=[['Window closed, batch confirmed','All hostel orders in one run'],['Rider picks up from 4 kitchens','One rider, one trip'],['Rider reaches Gate 2 shed','Handoff to Loop Captains'],['Captains walk to hostel lobbies','Blocks A to D'],['Delivered to your lobby','Show code 4827']];
+function vOrders(){
+ var p=S.placed;
+ var h='<div class="hdr"><div class="loc"><b>Orders</b><span>Current and past</span></div></div>';
+ if(!p)return h+'<div class="card"><div class="lab">Nothing in flight</div><div>Place an order or lock a floor cart to track your window here.</div></div>';
+ h+='<div class="card"><div class="row"><div><b>'+p.rest+'</b><div class="note">'+(p.group?'Floor group cart · ':'')+slotO(p.slot).t+' window</div></div><span class="pill acc">Code 4827</span></div></div>'+
+ '<div class="card"><div class="stages">'+STAGES.map(function(s,i){var c=i<S.step?'done':i===S.step?'now':'todo';
+  return '<div class="stage '+c+'"><div class="dot"></div><div><h4>'+s[0]+'</h4><p>'+s[1]+'</p></div></div>'}).join('')+'</div></div>'+
+ '<div class="pad" style="margin-bottom:12px"><button class="btn sec" id="adv" '+(S.step>=4?'disabled':'')+'>'+(S.step>=4?'Delivered. Streak updated.':'Demo: advance to next step')+'</button></div>';
+ if(S.step>=4)h+='<div class="card soft"><div class="lab">Streak</div><div>Order '+S.streak+' of 8 done. '+(8-S.streak)+' more for a free Loop order.</div></div>';
+ return h;
+}
+
+function vLoop(){
+ var n=ordersIn(S.slot),f=tierFee(n);
+ var h='<div class="hdr"><div class="loc"><b>Campus Loop</b><span>Drop point: Gate 2 shed</span></div><span class="pill">'+n+' orders in</span></div>'+
+ '<div class="slots">'+SLOTS.map(function(s){return '<button class="slot" data-slot="'+s.k+'" aria-pressed="'+(s.k===S.slot)+'"><b>'+s.t+'</b><span>'+s.note+'</span></button>'}).join('')+'</div>'+
+ '<div class="card"><div class="row"><div class="lab">Delivery fee in this window</div><div class="big" style="font-size:20px">'+(f?inr(f):'FREE')+'</div></div>'+
+ '<div class="tiers"><div class="'+(n<10?'on':'')+'">Under 10<br>₹35</div><div class="'+(n>=10&&n<20?'on':'')+'">10 to 19<br>₹15</div><div class="'+(n>=20?'on':'')+'">20 or more<br>₹0</div></div>'+
+ '<div class="bar"><i style="width:'+Math.min(100,Math.round(n/20*100))+'%"></i></div>'+
+ '<div class="note">'+(n>=20?'Free delivery unlocked for everyone in this window.':(20-n)+' more orders unlock free delivery. One rider carries the whole batch.')+'</div></div>'+
+ '<div class="card"><div class="lab">How a window works</div><div class="note">1. You order before the window closes.<br>2. One rider collects from all kitchens in one run.<br>3. Verified student Captains do the last walk to hostel lobbies.</div></div>'+
+ '<div class="pad" style="margin-bottom:14px"><button class="btn" id="orderNow">Order for '+slotO().t+'</button></div>';
+ return h;
+}
+
+function vAccount(){
+ var lb=[['Block C F3',S.streak+2],['Block C F2',5],['Block A F4',4],['Block D F1',3]];
+ return '<div class="hdr"><div class="avatar">A</div><div class="loc"><b>Aarav</b><span>Block C · Floor 3</span></div></div>'+
+ '<div class="card"><div class="row"><div class="lab">Loop Wallet</div><span class="pill good">Parent cap on</span></div><div class="big">'+inr(S.wallet)+'</div>'+
+ '<div class="note">Topped up by Papa. Parent caps: '+inr(S.capNight)+' per order in the 11:30 pm and 1:00 am windows, '+inr(S.capMonth)+' a month.</div>'+(S.owed?'<div class="note">Pay on the 1st owed: '+inr(S.owed)+'. Repaid from the next top-up.</div>':'')+
+ '<button class="btn sec" id="topup" '+(S.request?'disabled':'')+'>'+(S.request?'Request of '+inr(S.request)+' waiting for Papa':'Ask Papa for ₹500')+'</button></div>'+
+ '<div class="card"><div class="row"><div><div class="lab">Pay on the 1st</div><div style="margin-top:4px">Borrow up to <b>₹300</b>, no interest.</div></div><span class="pill">Limit ₹300</span></div>'+
+ '<div class="note">Repaid from your next parent top-up. Limit grows with on-time repayments.</div><button class="btn sec" id="borrow">Borrow ₹150</button></div>'+
+ '<div class="card"><div class="row"><div><div class="lab">Streak reward</div><div style="font-weight:800;margin-top:4px">Every 8th Loop order is free</div><div class="note">'+(8-S.streak)+' to go</div></div><div class="ring" style="--p:'+S.streak+'"><div>'+S.streak+'/8</div></div></div></div>'+
+ '<div class="card"><div class="lab">Floor leaderboard, this month</div>'+lb.map(function(x){return '<div class="lb"><span class="n">'+x[0]+'</span><div class="bar"><i style="width:'+(x[1]/10*100)+'%"></i></div><span class="v">'+x[1]+'</span></div>'}).join('')+
+ '<div class="note">The top floor wins a free group dinner.</div></div>';
+}
+
+function spend(t,slot,label){
+ if(S.wallet<t){toast('Not enough in Loop Wallet. Ask Papa for a top-up or use Pay on the 1st.');return false}
+ if(slot!=='s1'&&t>S.capNight){toast('Over the night cap of '+inr(S.capNight)+' set by Papa.');return false}
+ if(S.spent+t>S.capMonth){toast('Monthly cap of '+inr(S.capMonth)+' reached.');return false}
+ S.wallet-=t;S.spent+=t;S.log.unshift({t:label,a:-t,d:'Today'});return true}
+function topup(a){var rp=Math.min(S.owed,a);S.owed-=rp;S.wallet+=a-rp;S.log.unshift({t:'Papa topped up',a:a,d:'Today'});if(rp)S.log.unshift({t:'Pay on the 1st repaid',a:-rp,d:'Today'})}
+function vParent(){
+ var pct=Math.min(100,Math.round(S.spent/S.capMonth*100));
+ var h='<div class="hdr"><div class="avatar">P</div><div class="loc"><b>Loop Wallet for parents</b><span>Managing Aarav\'s food wallet</span></div><span class="pill good">Verified</span></div>'+
+ '<div class="card"><div class="row"><div><div class="lab">Aarav\'s balance</div><div class="big">'+inr(S.wallet)+'</div></div><div style="text-align:right"><div class="note">Spent this month</div><b>'+inr(S.spent)+' / '+inr(S.capMonth)+'</b></div></div><div class="bar '+(pct>85?'':'g')+'"><i style="width:'+pct+'%"></i></div>'+(S.owed?'<div class="note">Pay on the 1st owed: '+inr(S.owed)+'. Repaid from your next top-up.</div>':'')+'</div>';
+ if(S.request)h+='<div class="card soft"><div class="lab">Request from Aarav</div><div style="font-weight:700;font-size:15px">Aarav asked for '+inr(S.request)+'</div><div class="row"><button class="btn pay" id="approve">Approve</button><button class="btn sec" id="decline">Decline</button></div></div>';
+ h+='<div class="card"><div class="lab">Top up wallet</div><div style="display:flex;gap:8px">'+[500,1000,2000].map(function(a){return '<button class="chip '+(S.topAmt===a?'on':'')+'" data-top="'+a+'">'+inr(a)+'</button>'}).join('')+'</div>'+
+ '<button class="btn pay" id="doTop">Add '+inr(S.topAmt)+' via UPI</button>'+(S.owed?'<div class="note">'+inr(Math.min(S.owed,S.topAmt))+' goes to repay Pay on the 1st first.</div>':'')+'</div>'+
+ '<div class="card"><div class="lab">Guardrails</div>'+
+ '<div class="row"><div><b>Night cap per order</b><div class="note">11:30 pm and 1:00 am windows</div></div><div class="step"><button data-nc="-50" aria-label="Lower night cap">−</button><span style="min-width:48px">'+inr(S.capNight)+'</span><button data-nc="50" aria-label="Raise night cap">+</button></div></div>'+
+ '<div class="row"><div><b>Monthly cap</b><div class="note">All Loop orders</div></div><div class="step"><button data-mc="-200" aria-label="Lower monthly cap">−</button><span style="min-width:56px">'+inr(S.capMonth)+'</span><button data-mc="200" aria-label="Raise monthly cap">+</button></div></div>'+
+ '<div class="note">Orders above a cap are blocked at checkout. Parents only see totals and kitchens, not the full cart.</div></div>'+
+ '<div class="card"><div class="lab">Recent activity</div>'+S.log.slice(0,5).map(function(x){return '<div class="row"><div><b>'+x.t+'</b><div class="note">'+x.d+'</div></div><b style="color:'+(x.a>0?'var(--good)':'var(--ink)')+'">'+(x.a>0?'+':'−')+inr(Math.abs(x.a))+'</b></div>'}).join('')+'</div>';
+ return h}
+function vCaptain(){
+ var lob=[['Block A lobby',['Aditi · 2 items','Dev · 1 item','Saanvi · 3 items','Yash · 1 item','Ira · 2 items','Nikhil · 1 item']],['Block C lobby',['Aarav · 1 item','Rhea · 1 item','Kabir · 1 item','Meera · 1 item','Tanya · 2 items','Rohan · 1 item','Vik · 2 items']],['Block D lobby',['Pooja · 2 items','Harsh · 1 item','Neel · 1 item','Zoya · 3 items','Arun · 1 item','Kiran · 2 items','Dia · 1 item']]];
+ var tot=0,done=0;lob.forEach(function(l){tot+=l[1].length;l[1].forEach(function(o){if(S.capDone[o])done++})});
+ var h='<div class="hdr"><div class="loc"><b>Captain run sheet</b><span>9:30 pm window · Gate 2 shed</span></div><span class="pill acc">'+done+'/'+tot+' handed</span></div>'+
+ '<div class="card soft"><div class="row"><div><div class="lab">Run earnings</div><div class="big">'+inr(done*9+(done===tot?40:0))+'</div></div><div class="note" style="text-align:right">₹9 per drop<br>+ ₹40 finish bonus</div></div><div class="bar g"><i style="width:'+Math.round(done/tot*100)+'%"></i></div></div>';
+ lob.forEach(function(l){h+='<div class="card"><div class="lab">'+l[0]+'</div>'+l[1].map(function(o){return '<label class="check"><input type="checkbox" data-cap="'+o+'" '+(S.capDone[o]?'checked':'')+'><span>'+o+'</span></label>'}).join('')+'</div>'});
+ return h+'<div class="disc">Captains are verified students. The college approves gate access. Earnings paid as credits or cash.</div>';
+}
+
+var HINTS={food:'Tap the "Split the bill" tile to see the bill split, or open a kitchen and order.',rest:'Add an item, then tap Split bill with floor to pool with friends.',cart:'Tap Split bill with floor for split pay, pooled minimum and fair fees.',parent:'Parent view: top up, approve Aarav\'s requests and set night and monthly caps.',group:'Add floormates, choose who each item is for, then pay your share. Everyone added gets a pay request.',orders:'One rider, one run. Captains do the last walk.',loop:'Pick a window and watch the delivery fee fall as the batch fills.',account:'Ask Papa for a top-up here, then switch to Parent view at the top to approve it.',captain:'Captain view: verified students walk the batch to lobbies and earn per drop.'};
+var NAV=[['food','Food','food'],['loop','Loop','loop'],['orders','Orders','orders'],['account','Account','acct']];
+
+function render(){
+ var el=document.getElementById('app'),v,nav=true;
+ if(S.role==='captain'){v=vCaptain();nav=false}
+ else if(S.role==='parent'){v=vParent();nav=false}
+ else{var sc=S.screen;
+  v={food:vFood,rest:vRest,cart:vCart,group:vGroup,orders:vOrders,loop:vLoop,account:vAccount}[sc]();
+  nav=['food','loop','orders','account'].indexOf(sc)>-1}
+ var cur=S.screen==='rest'?'food':S.screen;
+ var navH=nav?'<nav class="nav" aria-label="Sections">'+NAV.map(function(t){return '<button data-tab="'+t[0]+'" '+(cur===t[0]?'aria-current="page"':'')+'>'+IC[t[2]]+t[1]+(t[0]==='loop'?'<span class="new">NEW</span>':'')+'</button>'}).join('')+'</nav>':'';
+ el.innerHTML='<div class="scroll">'+v+(S.toast?'<div class="toast" role="status">'+S.toast+'</div>':'')+'<div class="disc">Concept prototype for Food for Thought 2.0. Not an official product.</div></div>'+navH;
+ document.getElementById('hint').textContent=HINTS[S.role!=='student'?S.role:S.screen];
+ document.getElementById('roleS').setAttribute('aria-pressed',S.role==='student');
+ document.getElementById('roleC').setAttribute('aria-pressed',S.role==='captain');
+ document.getElementById('roleP').setAttribute('aria-pressed',S.role==='parent');
+ bind(el);
+}
+function addItem(id,d){
+ var r=null;REST.forEach(function(x){x.m.forEach(function(m){if(m.id===id)r=x})});
+ if(S.cart.rid&&S.cart.rid!==r.id){S.cart={rid:r.id,items:{}};toast('Cart reset. One kitchen per cart.')}
+ S.cart.rid=r.id;var q=(S.cart.items[id]||0)+d;if(q<=0)delete S.cart.items[id];else S.cart.items[id]=q;
+ if(!cartCount()){S.cart={rid:null,items:{}};if(S.screen==='cart')S.screen='food'}
+ render();
+}
+function bind(el){
+ el.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+ el.querySelectorAll('[data-slot]').forEach(function(b){b.onclick=function(){S.slot=b.dataset.slot;render()}});
+ el.querySelectorAll('[data-rest]').forEach(function(b){b.onclick=function(){S.rid=b.dataset.rest;go('rest')}});
+ el.querySelectorAll('[data-inc]').forEach(function(b){b.onclick=function(){addItem(b.dataset.inc,1)}});
+ el.querySelectorAll('[data-dec]').forEach(function(b){b.onclick=function(){addItem(b.dataset.dec,-1)}});
+ el.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){S.group.mode=b.dataset.mode;render()}});
+ el.querySelectorAll('[data-cap]').forEach(function(b){b.onchange=function(){S.capDone[b.dataset.cap]=b.checked;render()}});
+ var on=function(id,fn){var b=document.getElementById(id);if(b)b.onclick=fn};
+ el.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+ el.querySelectorAll('[data-scroll]').forEach(function(b){b.onclick=function(){var t=document.getElementById(b.dataset.scroll);if(t)t.scrollIntoView({behavior:'smooth',block:'center'})}});
+ on('goAcc',function(){go('account')});on('goWal',function(){go('account')});
+ if(S.screen==='group'&&S.group)bindGroup(el);
+ on('goLoop',function(){go('loop')});on('goLoop2',function(){go('loop')});
+ on('orderNow',function(){go('food')});
+ on('viewCart',function(){go('cart')});
+ on('back',function(){go(S.screen==='group'?'cart':S.screen==='cart'?(S.rid?'rest':'food'):'food')});
+ on('paySolo',function(){var r=R(S.cart.rid),sub=cartSub(),t=sub+tierFee(ordersIn(S.slot,1))+PLATFORM;if(!spend(t,S.slot,r.n))return;S.placed={slot:S.slot,rest:r.n,group:false};S.step=0;S.cart={rid:null,items:{}};S.screen='orders';render()});
+ on('startGroup',startGroup);on('invite',invite);on('payShare',payShare);
+ on('adv',function(){if(S.step<4){S.step++;if(S.step===4)S.streak=Math.min(8,S.streak+1)}render()});
+ on('topup',function(){S.request=500;toast('Request sent to Papa. Switch to Parent view to approve it.')});
+ on('tryGroup',function(){S.slot='s2';S.rid='gate2';S.cart={rid:'gate2',items:{cb:1}};startGroup()});
+ on('splitBar',startGroup);
+ on('approve',function(){var a=S.request;S.request=0;topup(a);toast('Approved. '+inr(a)+' added to Aarav\'s wallet.')});
+ on('decline',function(){S.request=0;toast('Request declined.')});
+ on('doTop',function(){topup(S.topAmt);toast(inr(S.topAmt)+' added to Aarav\'s Loop Wallet.')});
+ el.querySelectorAll('[data-top]').forEach(function(b){b.onclick=function(){S.topAmt=+b.dataset.top;render()}});
+ el.querySelectorAll('[data-nc]').forEach(function(b){b.onclick=function(){S.capNight=Math.min(500,Math.max(100,S.capNight+(+b.dataset.nc)));render()}});
+ el.querySelectorAll('[data-mc]').forEach(function(b){b.onclick=function(){S.capMonth=Math.min(4000,Math.max(1000,S.capMonth+(+b.dataset.mc)));render()}});
+ on('borrow',function(){if(S.owed+150>300){toast('Pay on the 1st limit of ₹300 reached.');return}S.owed+=150;S.wallet+=150;S.log.unshift({t:'Pay on the 1st credit',a:150,d:'Today'});toast('₹150 added. Repaid from your next top-up on the 1st.')});
+}
+function startGroup(){
+ var r=R(S.cart.rid),lines=[];
+ for(var k in S.cart.items){var m=item(k);lines.push({id:k,n:m.n,p:m.p,q:S.cart.items[k],owners:[HOST]})}
+ S.group={rid:r.id,slot:S.slot,locked:false,invited:false,mode:'value',members:[{n:HOST}],lines:lines,assign:[HOST]};S.paid={};S.screen='group';render();
+}
+function invite(){
+ var g=S.group,r=R(g.rid);g.invited=true;render();
+ FR.forEach(function(f,i){setTimeout(function(){
+  var m=r.m[f.pick%r.m.length];
+  if(names(g).indexOf(f.n)<0)g.members.push({n:f.n});
+  g.lines.push({id:m.id,n:m.n,p:m.p,q:1,owners:[f.n]});
+  if(f.n==='Meera'){var sh=r.m[r.m.length-1];g.lines.push({id:'sh',n:sh.n,p:sh.p,q:1,owners:['Kabir','Meera'].filter(function(o){return names(g).indexOf(o)>-1})})}
+  render();if(f.n==='Meera')toast('Rhea, Kabir and Meera joined and added their items.');
+ },900*(i+1))});
+}
+function lockGroup(){var g=S.group;g.locked=true;S.cart={rid:null,items:{}};S.placed={slot:g.slot,rest:R(g.rid).n,group:true};S.step=0;toast('All paid. Cart locked into the '+slotO(g.slot).t+' window.')}
+function payShare(){
+ var g=S.group,T=groupTotals(g);
+ if(!spend(T.per[HOST].tot,g.slot,'Floor group cart'))return;
+ S.paid[HOST]=true;render();
+ var others=g.members.slice(1).filter(function(m){return T.per[m.n].tot>0});
+ if(!others.length){lockGroup();return}
+ others.forEach(function(f,i){setTimeout(function(){
+  S.paid[f.n]=true;
+  if(others.every(function(x){return S.paid[x.n]}))lockGroup();else render();
+ },1000*(i+1))});
+}
+function bindGroup(el){
+ el.querySelectorAll('[data-addm]').forEach(function(b){b.onclick=function(){var g=S.group,n=b.dataset.addm;g.members.push({n:n});g.assign=[n];toast(n+' added. They get a pay request for their share.')}});
+ el.querySelectorAll('[data-rmm]').forEach(function(b){b.onclick=function(){var g=S.group,n=b.dataset.rmm;
+  g.members=g.members.filter(function(m){return m.n!==n});
+  g.lines.forEach(function(l){l.owners=l.owners.filter(function(o){return o!==n})});
+  g.lines=g.lines.filter(function(l){return l.owners.length});
+  g.assign=g.assign.filter(function(a){return a!==n});if(!g.assign.length)g.assign=[HOST];render()}});
+ el.querySelectorAll('[data-as]').forEach(function(b){b.onclick=function(){var g=S.group,n=b.dataset.as,i=g.assign.indexOf(n);
+  if(i>-1){if(g.assign.length>1)g.assign.splice(i,1)}else g.assign.push(n);render()}});
+ var all=document.getElementById('asAll');if(all)all.onclick=function(){S.group.assign=names(S.group).slice();render()};
+ el.querySelectorAll('[data-gadd]').forEach(function(b){b.onclick=function(){var g=S.group,m=item(b.dataset.gadd),ow=g.assign.slice().sort(),key=ow.join('|');
+  var ex=g.lines.filter(function(l){return l.id===m.id&&l.owners.slice().sort().join('|')===key})[0];
+  if(ex)ex.q++;else g.lines.push({id:m.id,n:m.n,p:m.p,q:1,owners:ow});render()}});
+ el.querySelectorAll('[data-rml]').forEach(function(b){b.onclick=function(){S.group.lines.splice(+b.dataset.rml,1);render()}});
+}
+
+document.getElementById('roleS').onclick=function(){S.role='student';render()};
+document.getElementById('roleC').onclick=function(){S.role='captain';render()};
+document.getElementById('roleP').onclick=function(){S.role='parent';render()};
+render();
+</script>
+
+</body></html>
